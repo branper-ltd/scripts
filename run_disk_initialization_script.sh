@@ -25,6 +25,9 @@ for DISK in "${DISKS[@]}"; do
     # -s: script mode, -a optimal: align partitions for performance
     parted -s -a optimal "$DEV" mklabel "$LABEL"
     parted -s -a optimal "$DEV" mkpart primary ext3 0% 100%
+    
+    # Wait for the kernel to recognize the new partition
+    udevadm settle
 
     # 3. Format the new partition (usually /dev/sdX1)
     PART="${DEV}1"
@@ -50,6 +53,13 @@ for DISK in "${DISKS[@]}"; do
     echo "Done with $DISK. Mounted at $MOUNT_POINT"
     echo "------------------------------------------"
 done
+
+# Maual fix for >2gb disks
+# mkfs.ext3 /dev/sdd1
+# UUID_SDD=$(blkid -s UUID -o value /dev/sdd1)
+# echo "UUID=$UUID_SDD /media/sdd ext3 defaults,nofail 0 2" >> /etc/fstab
+# mount /media/sdd
+# ls /media/sdd
 
 echo "All disks initialized and mounted."
 lsblk
